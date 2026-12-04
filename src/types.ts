@@ -12,3 +12,7 @@ export interface ClientInput {
     name: string;   
     email: string;
 }
+export interface ClientUpdateInput {
+    name?: string;
+    email?: string;
+}

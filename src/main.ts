@@ -1,6 +1,7 @@
 import { testConnection } from "./database.js";
+import { createClient, getClients, getClientById, updateClient} from "./clients.js";
 
-async function main(): Promise<void> {
+async function displayTestConnectionResult(): Promise<void> {
     try {
         console.log("Iniciando aplicação...");
 
@@ -12,4 +13,4 @@ async function main(): Promise<void> {
     }
 }
 
-main();
+displayTestConnectionResult();
