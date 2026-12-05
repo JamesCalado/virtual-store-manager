@@ -1,5 +1,5 @@
 import { testConnection } from "./database.js";
-import { createClient, getClients, getClientById, updateClient} from "./clients.js";
+import { createClient, getClients, getClientById, updateClient, deleteClientById} from "./clients.js";
 
 async function displayTestConnectionResult(): Promise<void> {
     try {

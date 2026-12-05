@@ -80,7 +80,7 @@ export async function updateClient(id: number, updateInput: ClientUpdateInput): 
         error: "Informe pelo menos um campo para atualizar."
     };
 }
-    const result = await pool.query<Client>
+    try { const result = await pool.query<Client>
     (`UPDATE clients SET name = 
         COALESCE($1, name), email = COALESCE($2, email) WHERE 
         id = $3 RETURNING *`, 
@@ -97,5 +97,44 @@ export async function updateClient(id: number, updateInput: ClientUpdateInput): 
     return {
         success: true,
         data: result.rows[0]
-    };
+    }; }
+    catch (error) {
+        if (error instanceof Error &&
+"code" in error &&
+error.code === "23505") {
+    return {
+    success: false,
+    error: "E-mail já cadastrado!" }
+        }
+
+        throw error; 
+
+    }
+
+}
+
+export async function deleteClientById(id: number): Promise<Result<Client>> {
+    try {const resultado = await pool.query<Client>
+    (
+        `DELETE FROM clients WHERE id = $1 RETURNING *`, [id]
+    )
+
+if (!resultado.rows[0]) {
+    return {
+            success: false,
+            error: "Cliente não encontrado!"
+        }
+}
+
+return {
+    success: true,
+    data: resultado.rows[0]
+};
+
+}
+
+    catch(error) {
+        throw error; 
+    }
+
 }
