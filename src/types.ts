@@ -16,3 +16,22 @@ export interface ClientUpdateInput {
     name?: string;
     email?: string;
 }
+export interface Product {
+  readonly id: number;
+  name: string;
+  description: string | null;
+  price: string; 
+  readonly created_at: Date; 
+}
+
+export interface ProductInput {
+    name: string; 
+    description: string | null; 
+    price: string; 
+}
+
+export interface ProductUpdateInput {
+    name?: string;
+    description?: string | null;
+    price?: string;
+}
