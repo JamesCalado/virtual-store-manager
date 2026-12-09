@@ -52,7 +52,7 @@ catch (error) {
 
 export async function getClientById(id: number): Promise<Result<Client>> {
 try {const result = await pool.query<Client>(
-    "SELECT * FROM clients WHERE clients.id = $1", [id]
+    "SELECT * FROM clients WHERE id = $1", [id]
 )
 
 if (!result.rows[0]) {
@@ -74,7 +74,8 @@ catch (error) {
 }
 
 export async function updateClient(id: number, updateInput: ClientUpdateInput): Promise<Result<Client>>{
-    if (!updateInput.name && !updateInput.email) {
+    if (updateInput.name === undefined && 
+        updateInput.email === undefined) {
     return {
         success: false,
         error: "Informe pelo menos um campo para atualizar."
