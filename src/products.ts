@@ -102,23 +102,67 @@ export async function updateProduct (
         updateInput.name === undefined && 
         updateInput.description === undefined && 
         updateInput.price === undefined
-    ) {
+    ) { 
     return {
         success: false,
         error: "Informe pelo menos um campo para atualizar."
-    };
-}
+        };
+    }
+
+    if (
+        updateInput.name !== undefined && 
+        !updateInput.name.trim()
+    ) {
+
+    return {
+        success: false, 
+        error: "Não é possível colocar um nome vazio!"
+        };
+    }
+
+    if (
+        updateInput.price !== undefined && 
+        !updateInput.price.trim()
+    ) {
+        return {
+        success: false, 
+        error: "Não é possível colocar um preço vazio!"
+        };
+    }
+
+    if (
+    updateInput.price !== undefined &&
+    Number.isNaN(Number(updateInput.price))
+    ) {
+        return {
+            success: false, 
+            error: "O valor informado para o preço não é um número!"
+        };
+    }
+    
+    if (
+        updateInput.price !== undefined &&
+        Number(updateInput.price) < 0
+    ) {
+        return {
+            success: false, 
+            error: "O preço não pode ser negativo!"
+        };
+    }
+
     try { const result = await pool.query<Product>
     (`UPDATE products 
         SET 
         name = COALESCE($1, name), 
-        description = COALESCE($2, description),
-        price = COALESCE($3, price) 
-        WHERE id = $4 
+        description = CASE WHEN $3 = true THEN $2 
+        ELSE description END,
+        price = COALESCE($4, price) 
+        WHERE id = $5
         RETURNING *`, 
         [
         updateInput.name ?? null, 
-        updateInput.description ?? null, 
+        updateInput.description ?? null,
+        updateInput.description !== undefined, 
         updateInput.price ?? null, 
         id
         ]
@@ -139,4 +183,4 @@ export async function updateProduct (
     catch (error) {
         throw error; 
     }
-}
+};
