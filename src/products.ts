@@ -1,5 +1,5 @@
 import { pool } from "./database.js"
-import type { Result, Product, ProductInput, ProductUpdateInput } from "./types.js"
+import type { Result, Product, ProductInput, ProductUpdateInput, Client } from "./types.js"
 
 export async function createProduct(input: ProductInput): Promise<Result<Product>> {
 
@@ -183,4 +183,31 @@ export async function updateProduct (
     catch (error) {
         throw error; 
     }
+};
+
+export async function deleteProductById(id: number): Promise<Result<Product>> {
+    try {
+        const resultado = await pool.query<Product>
+    (
+        `DELETE FROM products WHERE id = $1 RETURNING *`, [id]
+    )
+
+if (!resultado.rows[0]) {
+    return {
+            success: false,
+            error: "Produto não encontrado!"
+        }
+}
+
+return {
+    success: true,
+    data: resultado.rows[0]
+};
+
+}
+
+    catch(error) {
+        throw error; 
+    }
+
 };
