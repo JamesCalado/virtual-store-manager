@@ -52,3 +52,77 @@ export async function addStock(input: StockInput): Promise <Result<Inventory>> {
         throw error;
     }
 };
+
+export async function removeStock(input: StockInput): Promise <Result<Inventory>> {
+    if (!Number.isInteger(input.quantity)) {
+        return {
+            success: false, 
+            error: "O número deve ser inteiro!"
+        }
+    }
+
+    if (input.quantity <= 0) {
+        return {
+            success: false,
+            error: "A quantidade deve ser maior que 0!"
+        }
+    }
+    
+    try {
+        const result = await pool.query<Inventory> (
+        `UPDATE inventory
+         SET quantity = quantity - $2,
+         updated_at = CURRENT_TIMESTAMP
+         WHERE product_id = $1
+         AND quantity >= $2
+         RETURNING *;`, 
+        [input.product_id, input.quantity]
+    ) 
+
+    if (!result.rows[0]) {
+    return {
+        success: false,
+        error: "Estoque insuficiente ou não cadastrado!"
+        };
+    };
+
+    return {
+        success: true, 
+        data: result.rows[0]
+    };
+}
+
+    catch (error) {
+        throw error;
+    }
+};
+
+export async function getStockByProductId(id: number): 
+Promise<Result<Inventory>> {
+try {
+    const result = await pool.query<Inventory>(
+        `SELECT * FROM inventory WHERE product_id = $1`, [id]
+    )
+
+    if (!result.rows[0]) {
+    return {
+            success: false,
+            error: "Estoque não encontrado para este produto!"
+        }
+    }
+
+    return {
+        success: true,
+        data: result.rows[0]
+    };
+
+}
+
+    catch(error) {
+        throw error; 
+    }
+
+}
+
+
+
